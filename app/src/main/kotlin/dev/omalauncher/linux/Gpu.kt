@@ -59,8 +59,7 @@ class Gpu(
             if (!proot.hostFile(driver.icdPath).isFile) {
                 retireLegacyManifest(driver)
                 if (!run(R.string.linux_job_installing, GpuDrivers.manifestScript(driver))) {
-                    proot.graphicsEnv = SOFTWARE_ENV
-                    conceal(driver)
+                    software(driver)
                     return
                 }
             }
@@ -68,18 +67,13 @@ class Gpu(
         }
         val ok = if (mesaCurrent) {
             Log.i(TAG, "system changed since the last GPU check, checking again")
-            run(R.string.linux_job_checking, GpuDrivers.probeScript(driver))
+            run(R.string.linux_job_checking, GpuDrivers.probeScript(driver), requireReady = true)
         } else {
             Log.i(TAG, "the patched Mesa changed, installing it and checking again")
             stageMesaBundle()
-            run(R.string.linux_job_installing, GpuDrivers.mesaZinkScript() + " && " + GpuDrivers.probeScript(driver))
+            run(R.string.linux_job_installing, GpuDrivers.mesaZinkScript() + " && " + GpuDrivers.probeScript(driver), requireReady = true)
         }
-        if (ok) {
-            activate(driver)
-        } else {
-            proot.graphicsEnv = SOFTWARE_ENV
-            conceal(driver)
-        }
+        if (ok) activate(driver) else software(driver)
     }
 
     suspend fun turnOn() {
@@ -90,14 +84,12 @@ class Gpu(
         stageMesaBundle()
         retireLegacyManifest(driver)
         val script = GpuDrivers.installScript(driver) + " && " + GpuDrivers.probeScript(driver)
-        if (run(R.string.linux_job_installing, script, pacman.lock)) {
+        if (run(R.string.linux_job_installing, script, pacman.lock, requireReady = true)) {
             activate(driver)
         } else {
             prefs.edit().putBoolean(WANTED, false).apply()
             wanted = false
-            active = false
-            proot.graphicsEnv = SOFTWARE_ENV
-            conceal(driver)
+            software(driver)
         }
     }
 
@@ -114,6 +106,13 @@ class Gpu(
     private fun activate(driver: GpuDriver) {
         active = true
         proot.graphicsEnv = driver.env
+    }
+
+    private fun software(driver: GpuDriver) {
+        active = false
+        proot.graphicsEnv = SOFTWARE_ENV
+        conceal(driver)
+        Log.i(TAG, "GPU stayed off; apps render in software")
     }
 
     private fun conceal(driver: GpuDriver) {
@@ -138,15 +137,21 @@ class Gpu(
         @StringRes action: Int,
         script: String,
         lock: Mutex? = null,
+        requireReady: Boolean = false,
     ): Boolean {
         val (ok, tail) = proot.trackedJob(action, script, lock) { state = it }
-        val name = tail.toList().firstNotNullOfOrNull { DEVICE_NAME.find(it)?.groupValues?.get(1) }
-        Log.i(TAG, "${context.getString(action)}: ${if (ok) "ok, $name" else "failed"}")
-        if (ok) {
+        val lines = tail.toList()
+        val ready = !requireReady || lines.any { GpuDrivers.READY in it }
+        val passed = ok && ready
+        val name = lines.firstNotNullOfOrNull { DEVICE_NAME.find(it)?.groupValues?.get(1) }
+        Log.i(TAG, "${context.getString(action)}: ${if (passed) "ok, $name" else "failed"}")
+        if (passed) {
             device = name
             prefs.edit().putString(CHECKED_BUILD, build).putString(DEVICE, name).apply()
+        } else if (ok) {
+            state = JobState.Failed(lines.takeLast(12))
         }
-        return ok
+        return passed
     }
 
     companion object {

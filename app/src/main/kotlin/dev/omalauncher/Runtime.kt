@@ -406,7 +406,9 @@ class Runtime(
     }
 
     private fun syncGuest() {
-        if (linux) provisioner.sync()
+        if (!linux) return
+        provisioner.sync()
+        agents.ensurePiSelfUpdate()
     }
 
     private var servicesStarted = false
@@ -441,7 +443,7 @@ class Runtime(
         scope.launch { refreshApps() }
         themes.renderGuest()
         withContext(Dispatchers.IO) {
-            provisioner.sync()
+            syncGuest()
             audio.start()
             sessionBus.start()
             synchronized(server) { server.input.setKeymap(proot.keymap.path) }

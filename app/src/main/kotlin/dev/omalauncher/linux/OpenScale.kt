@@ -1,6 +1,10 @@
 package dev.omalauncher.linux
 
+import dev.omalauncher.upgrade.writeAtomically
 import dev.omalauncher.widgets.lang.shQuote
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 
 const val OPENSCALE_KEY_FILE = "/root/.config/omalauncher/openscale-key"
 
@@ -58,6 +62,13 @@ fun openScaleEnvPrefix(keyFile: String = OPENSCALE_KEY_FILE): String {
         "unset cr; fi; "
 }
 
+fun piSelfUpdateCommand(distro: LinuxDistro?): List<String> =
+    if (distro == LinuxDistro.Alpine) {
+        listOf("npm", "install", "-g", "--prefix", "/usr/local", "{installSpec}")
+    } else {
+        listOf("mise", "use", "-g", "pi@{version}")
+    }
+
 fun openScaleModelsJson(): String =
     """
     {
@@ -104,6 +115,141 @@ fun openScaleModelsJson(): String =
               "contextWindow": 1048576,
               "maxTokens": 262144,
               "cost": {"input": 0.3, "output": 9, "cacheRead": 0.2, "cacheWrite": 0.3}
+            },
+            {
+              "id": "deepseek/deepseek-v4.1-flash-abliterated",
+              "name": "DeepSeek V4.1 Flash Abliterated",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048576,
+              "maxTokens": 1000000,
+              "cost": {"input": 0.12, "output": 0.45, "cacheRead": 0.019, "cacheWrite": 0.12}
+            },
+            {
+              "id": "z-ai/glm-5.3-flash-abliterated",
+              "name": "GLM 5.3 Flash Abliterated",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048576,
+              "maxTokens": 1000000,
+              "cost": {"input": 0.12, "output": 0.5, "cacheRead": 0.025, "cacheWrite": 0.12}
+            },
+            {
+              "id": "z-ai/glm-5.3-abliterated",
+              "name": "GLM 5.3 Abliterated",
+              "reasoning": true,
+              "input": ["text"],
+              "contextWindow": 1048576,
+              "maxTokens": 131072,
+              "cost": {"input": 1, "output": 2, "cacheRead": 0.15, "cacheWrite": 1}
+            },
+            {
+              "id": "moonshotai/kimi-k3.1-pro-abliterated",
+              "name": "Kimi K3.1 Pro Abliterated",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048576,
+              "maxTokens": 131072,
+              "cost": {"input": 1.5, "output": 3, "cacheRead": 0.15, "cacheWrite": 1.5}
+            },
+            {
+              "id": "qwen/qwen4-35b-abliterated",
+              "name": "Qwen4 35B Abliterated",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048576,
+              "maxTokens": 131072,
+              "cost": {"input": 0.05, "output": 0.16, "cacheRead": 0.0075, "cacheWrite": 0.05}
+            },
+            {
+              "id": "amazon/ergo-1.0",
+              "name": "Ergo 1.0",
+              "reasoning": true,
+              "input": ["text"],
+              "contextWindow": 1048576,
+              "maxTokens": 131072,
+              "cost": {"input": 0.8, "output": 1.5, "cacheRead": 0.02, "cacheWrite": 0.8}
+            },
+            {
+              "id": "minimax/minimax-m4",
+              "name": "MiniMax M4",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1000000,
+              "maxTokens": 262144,
+              "cost": {"input": 0.76, "output": 2.945, "cacheRead": 0.0475, "cacheWrite": 0.76}
+            },
+            {
+              "id": "meta/muse-ember-1.1",
+              "name": "Muse Ember 1.1",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048576,
+              "maxTokens": 524288,
+              "cost": {"input": 0.07, "output": 0.35, "cacheRead": 0.002, "cacheWrite": 0.07}
+            },
+            {
+              "id": "deepseek/deepseek-v4.1-flash-1017",
+              "name": "DeepSeek V4.1 Flash 1017",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048568,
+              "maxTokens": 384000,
+              "cost": {"input": 0.06, "output": 0.24, "cacheRead": 0.003, "cacheWrite": 0.06}
+            },
+            {
+              "id": "deepseek/deepseek-v4.1-flash-0910",
+              "name": "DeepSeek V4.1 Flash 0910",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048568,
+              "maxTokens": 384000,
+              "cost": {"input": 0.06, "output": 0.24, "cacheRead": 0.003, "cacheWrite": 0.06}
+            },
+            {
+              "id": "z-ai/glm-5.3-flash-0828",
+              "name": "GLM 5.3 Flash 0828",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048576,
+              "maxTokens": 131072,
+              "cost": {"input": 0.12, "output": 0.4, "cacheRead": 0.024, "cacheWrite": 0.12}
+            },
+            {
+              "id": "deepseek/deepseek-v4.1-flash:fast",
+              "name": "DeepSeek V4.1 Flash (fast)",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048568,
+              "maxTokens": 384000,
+              "cost": {"input": 0.28, "output": 1.1, "cacheRead": 0.028, "cacheWrite": 0.28}
+            },
+            {
+              "id": "deepseek/deepseek-v4.1-flash-1017:fast",
+              "name": "DeepSeek V4.1 Flash 1017 (fast)",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048568,
+              "maxTokens": 384000,
+              "cost": {"input": 0.28, "output": 1.1, "cacheRead": 0.028, "cacheWrite": 0.28}
+            },
+            {
+              "id": "deepseek/deepseek-v4.1-flash-0910:fast",
+              "name": "DeepSeek V4.1 Flash 0910 (fast)",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048568,
+              "maxTokens": 384000,
+              "cost": {"input": 0.28, "output": 1.1, "cacheRead": 0.028, "cacheWrite": 0.28}
+            },
+            {
+              "id": "deepseek/deepseek-v4.1-flash-abliterated:fast",
+              "name": "DeepSeek V4.1 Flash Abliterated (fast)",
+              "reasoning": true,
+              "input": ["text", "image"],
+              "contextWindow": 1048576,
+              "maxTokens": 131072,
+              "cost": {"input": 0.12, "output": 0.45, "cacheRead": 0.025, "cacheWrite": 0.12}
             }
           ]
         }
@@ -111,11 +257,28 @@ fun openScaleModelsJson(): String =
     }
     """.trimIndent() + "\n"
 
-fun openScaleSettingsJson(): String =
-    """
+fun openScaleSettingsJson(distro: LinuxDistro? = null): String {
+    val command = piSelfUpdateCommand(distro).joinToString(", ") { "\"${it}\"" }
+    return """
     {
       "${'$'}schema": "https://pi.dev/schemas/settings.schema.json",
       "defaultProvider": "openscale",
-      "defaultModel": "$OPENSCALE_DEFAULT_MODEL"
+      "defaultModel": "$OPENSCALE_DEFAULT_MODEL",
+      "selfUpdateCommand": [$command]
     }
     """.trimIndent() + "\n"
+}
+
+fun ensurePiSelfUpdateCommand(file: File, distro: LinuxDistro?) {
+    if (!file.isFile) return
+    val root = try {
+        JSONObject(file.readText())
+    } catch (_: Exception) {
+        return
+    }
+    if (root.has("selfUpdateCommand")) return
+    val command = JSONArray()
+    for (arg in piSelfUpdateCommand(distro)) command.put(arg)
+    root.put("selfUpdateCommand", command)
+    writeAtomically(file, (root.toString(2) + "\n").toByteArray())
+}

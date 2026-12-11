@@ -1172,8 +1172,11 @@ class WidgetEngine(
             On Alpine, Pi is the coding agent the prompt bar can install (`apk` and npm, package
             `@earendil-works/pi-coding-agent`). It calls OpenScale, an OpenAI- and Anthropic-compatible API for open
             models, using `~/.pi/agent/models.json` (provider `openscale`, Anthropic Messages at
-            `https://api.openscale.so/anthropic`). The default model is `deepseek/deepseek-v4.1-flash`; GLM 5.3 Flash,
-            Qwen3.8 27B and Kimi K3.1 Pro are listed too. `~/.pi/agent/settings.json` picks the default provider and model.
+            `https://api.openscale.so/anthropic`). That file lists every ready id from `GET https://api.openscale.so/v1/models`,
+            including abliterated and `:fast` ids. The default model is `deepseek/deepseek-v4.1-flash`.
+            `~/.pi/agent/settings.json` picks the default provider and model. On Arch, `pi update` runs
+            `mise use -g pi@{version}` (Pi is a Bun binary from mise). On Alpine it runs
+            `npm install -g --prefix /usr/local {installSpec}`.
             The key is read from `~/.config/omalauncher/openscale-key` (one line, the key only) into `OPENSCALE_API_KEY`.
             Never print that key, put it in a commit, or send it anywhere except `https://api.openscale.so`.
 
