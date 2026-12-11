@@ -153,6 +153,7 @@
 
     <string name="agents_title">coding-agenten</string>
     <string name="agents_intro">Installiert wie bei Omarchy, die meisten mit mise. Anmeldungen öffnen sich im Browser; füge Schlüssel über die Zwischenablage der Tastatur ein.</string>
+    <string name="agents_intro_alpine">Pi wird mit apk und npm installiert und nutzt OpenScale. Schreib deinen API-Schlüssel in eine Zeile in ~/.config/omalauncher/openscale-key.</string>
     <string name="agents_open">öffnen</string>
     <string name="agents_remove">deinstallieren</string>
     <string name="agents_still_running">%1$s läuft noch: schließ es und deinstalliere es dann noch mal</string>

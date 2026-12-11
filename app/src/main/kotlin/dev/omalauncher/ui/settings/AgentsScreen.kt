@@ -13,8 +13,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
-import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Agent
+import dev.omalauncher.linux.LinuxDistro
+import dev.omalauncher.linux.agentsOffered
 import dev.omalauncher.linux.JobState
 import kotlinx.coroutines.launch
 import dev.omalauncher.ui.ActionsRow
@@ -38,13 +39,14 @@ fun AgentsScreen(
     val store = runtime.agents
     val scope = rememberCoroutineScope()
     OverlayPanel(stringResource(R.string.agents_title), onDismiss, contentWidth = ReadingWidth) {
+        val alpine = runtime.proot.distro == LinuxDistro.Alpine
         BasicText(
-            stringResource(R.string.agents_intro),
+            stringResource(if (alpine) R.string.agents_intro_alpine else R.string.agents_intro),
             Modifier.padding(vertical = 8.dp),
             style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
         )
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(AGENTS, key = { it.bin }) { agent ->
+            items(agentsOffered(runtime.proot.distro), key = { it.bin }) { agent ->
                 AgentRow(
                     agent = agent,
                     installed = agent in store.installed,

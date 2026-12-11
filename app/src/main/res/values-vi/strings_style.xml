@@ -188,6 +188,7 @@
     <!-- Settings › coding agents (ui/AgentsScreen.kt). -->
     <string name="agents_title">tác nhân lập trình</string>
     <string name="agents_intro">Được cài đặt theo cách của Omarchy, phần lớn bằng mise. Đăng nhập mở trong trình duyệt; dán khóa bằng bảng nhớ tạm của bàn phím.</string>
+    <string name="agents_intro_alpine">Pi được cài bằng apk và npm và dùng OpenScale. Ghi khóa API trên một dòng trong ~/.config/omalauncher/openscale-key.</string>
     <string name="agents_open">mở</string>
     <string name="agents_remove">gỡ</string>
     <string name="agents_still_running">%1$s vẫn đang chạy: đóng nó rồi gỡ lại</string>

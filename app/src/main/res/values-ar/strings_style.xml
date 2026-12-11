@@ -198,6 +198,7 @@
     <!-- Settings › coding agents (ui/AgentsScreen.kt). -->
     <string name="agents_title">وكلاء البرمجة</string>
     <string name="agents_intro">تُثبَّت بطريقة Omarchy، وأغلبها عبر mise. تسجيل الدخول يفتح في متصفحك؛ الصق المفاتيح من حافظة لوحة المفاتيح.</string>
+    <string name="agents_intro_alpine">يُثبَّت Pi عبر apk وnpm ويستخدم OpenScale. ضع مفتاح API في سطر واحد داخل ~/.config/omalauncher/openscale-key.</string>
     <string name="agents_open">فتح</string>
     <string name="agents_remove">حذف</string>
     <string name="agents_still_running">ما زال ⁨%1$s⁩ يعمل: أغلقه ثم أعد الحذف</string>

@@ -151,6 +151,7 @@
 
     <string name="agents_title">agen coding</string>
     <string name="agents_intro">Diinstal seperti di Omarchy, sebagian besar dengan mise. Login terbuka di browser; tempel kunci API lewat papan klip keyboard.</string>
+    <string name="agents_intro_alpine">Pi dipasang dengan apk dan npm dan memakai OpenScale. Tulis kunci API dalam satu baris di ~/.config/omalauncher/openscale-key.</string>
     <string name="agents_open">buka</string>
     <string name="agents_remove">hapus</string>
     <string name="agents_still_running">%1$s masih berjalan: tutup dulu, lalu hapus lagi</string>

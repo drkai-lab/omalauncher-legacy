@@ -157,6 +157,7 @@
 
     <string name="agents_title">ШІ-агенти</string>
     <string name="agents_intro">Встановлюються як в Omarchy, більшість через mise. Вхід відкривається в браузері; ключі вставляйте з буфера обміну клавіатури.</string>
+    <string name="agents_intro_alpine">Pi ставиться через apk і npm і працює через OpenScale. Запиши API-ключ одним рядком у ~/.config/omalauncher/openscale-key.</string>
     <string name="agents_open">відкрити</string>
     <string name="agents_remove">видалити</string>
     <string name="agents_still_running">%1$s ще працює: закрийте його і спробуйте видалити знову</string>

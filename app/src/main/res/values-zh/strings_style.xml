@@ -151,6 +151,7 @@
 
     <string name="agents_title">编程智能体</string>
     <string name="agents_intro">和 Omarchy 一样安装，大多数用 mise。登录会在浏览器中打开；用键盘的剪贴板粘贴密钥。</string>
+    <string name="agents_intro_alpine">Pi 通过 apk 和 npm 安装，并使用 OpenScale。把 API 密钥单独写一行到 ~/.config/omalauncher/openscale-key。</string>
     <string name="agents_open">打开</string>
     <string name="agents_remove">移除</string>
     <string name="agents_still_running">%1$s 仍在运行：请先关闭，再移除一次</string>

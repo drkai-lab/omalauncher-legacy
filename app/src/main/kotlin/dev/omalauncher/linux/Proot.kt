@@ -227,7 +227,7 @@ class Proot(
             ) + graphicsEnv +
             // Only once the library is there: the dynamic linker complains on every start about one it can't find.
             (if (cpuPinning && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList()) +
-            listOf("/bin/sh", "-c", script)
+            listOf("/bin/sh", "-c", openScaleEnvPrefix() + script)
     }
 
     /**

@@ -151,6 +151,7 @@
 
     <string name="agents_title">コーディングエージェント</string>
     <string name="agents_intro">Omarchy と同じ方法でインストールします（ほとんどは mise を使用）。ログイン画面はブラウザで開きます。API キーは、キーボードのクリップボードから貼り付けてください。</string>
+    <string name="agents_intro_alpine">Pi は apk と npm で入り、OpenScale を使います。API キーを 1 行で ~/.config/omalauncher/openscale-key に書いてください。</string>
     <string name="agents_open">開く</string>
     <string name="agents_remove">削除</string>
     <string name="agents_still_running">%1$s はまだ実行中です。閉じてから、もう一度削除してください</string>

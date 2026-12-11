@@ -153,6 +153,7 @@
 
     <string name="agents_title">kodlama ajanları</string>
     <string name="agents_intro">Omarchy’nin yaptığı gibi yüklenir, çoğu mise ile. Girişler tarayıcında açılır; anahtarları klavyenin panosuyla yapıştır.</string>
+    <string name="agents_intro_alpine">Pi, apk ve npm ile kurulur ve OpenScale kullanır. API anahtarını tek satır olarak ~/.config/omalauncher/openscale-key dosyasına yaz.</string>
     <string name="agents_open">aç</string>
     <string name="agents_remove">kaldır</string>
     <string name="agents_still_running">%1$s hâlâ çalışıyor: kapat, sonra tekrar kaldır</string>
