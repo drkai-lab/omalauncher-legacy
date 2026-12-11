@@ -213,11 +213,11 @@ for the launcher build as in upstream CI and JDK 17 for the pinned Sherpa
 build. The native scripts also need Git, Python 3, bsdtar and unzip.
 
 ```sh
-python3 scripts/fetch-proot-armv7.py  # ARMv7 runtime, also runs on Windows
-./scripts/fetch-proot.sh          # Termux's proot, built with patches/proot -> app/src/main/jniLibs (needs bsdtar, python3)
+./scripts/fetch-proot.sh          # patched proot for arm64-v8a (needs bsdtar, python3, the NDK)
+python3 scripts/fetch-proot-armv7.py  # current Termux proot for armeabi-v7a; also runs on Windows
 ./scripts/fetch-ghostty-vt.sh     # optional built-in terminal on ARM64
 JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # sherpa-onnx, voice's speech recognition -> app/libs (needs unzip)
-./gradlew :app:assembleFossDebug
+./gradlew :app:assembleFossDebug  # runs the two proot fetches and stops if either ABI is missing them
 # With a device connected and a compatible signing key:
 adb install -r app/build/outputs/apk/foss/debug/app-foss-debug.apk
 # optional: skip the Arch Linux ARM download on an ARM64 device

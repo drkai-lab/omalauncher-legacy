@@ -65,10 +65,12 @@ jobs:
       - name: Test the C with sanitizers
         run: scripts/sanitize-c.sh
 
-      # Builds without proot (scripts/fetch-proot.sh), which is enough to compile wlbridge and run lint.
-      # The play build adds Play's in-app updates and their dependencies; linting it too catches what they break.
+      # assemble fetches proot for both ABIs and refuses to package if either is missing.
+      # bsdtar is what scripts/fetch-proot.sh uses. Lint still runs in the same Gradle invocation.
       - name: Build and lint
-        run: ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq libarchive-tools
+          ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug
 
       # The log shows only which test failed; its report has the message and the stack trace.
       - name: Upload test reports

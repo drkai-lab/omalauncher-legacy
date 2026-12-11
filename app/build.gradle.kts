@@ -99,14 +99,27 @@ tasks.withType<Test>().configureEach {
     inputs.files(rootProject.fileTree("store") { include("**/*.py") })
 }
 
-tasks.matching { it.name.matches(Regex("pre\\w*ReleaseBuild")) }.configureEach {
-    val proot = file("src/main/jniLibs/arm64-v8a/libproot.so")
-    val armv7 = listOf("libproot.so", "libproot-loader.so", "libtalloc.so", "libandroid-shmem.so")
-        .map { file("src/main/jniLibs/armeabi-v7a/$it") }
-    doFirst {
-        check(proot.isFile) { "$proot is missing; run scripts/fetch-proot.sh" }
-        val missing = armv7.filterNot { it.isFile }
-        check(missing.isEmpty()) { "$missing are missing; run python3 scripts/fetch-proot-armv7.py" }
+val prootLibraries = listOf("libproot.so", "libproot-loader.so", "libtalloc.so", "libandroid-shmem.so")
+val prootJniLibs = layout.projectDirectory.dir("src/main/jniLibs")
+
+tasks.register<Exec>("fetchProotArm64") {
+    workingDir(rootProject.projectDir)
+    commandLine("bash", rootProject.file("scripts/fetch-proot.sh").absolutePath)
+    inputs.file(rootProject.file("scripts/fetch-proot.sh"))
+    inputs.files(rootProject.fileTree("patches/proot").files)
+    outputs.files(prootLibraries.map { prootJniLibs.file("arm64-v8a/$it") } + prootJniLibs.file("arm64-v8a/.source"))
+}
+
+tasks.register<Exec>("fetchProotArmv7") {
+    workingDir(rootProject.projectDir)
+    commandLine("python3", rootProject.file("scripts/fetch-proot-armv7.py").absolutePath)
+    inputs.file(rootProject.file("scripts/fetch-proot-armv7.py"))
+    outputs.files(prootLibraries.map { prootJniLibs.file("armeabi-v7a/$it") })
+}
+
+tasks.configureEach {
+    if (name.matches(Regex("merge\\w+JniLibFolders|pre\\w*ReleaseBuild|(package|bundle)(Foss|Play)(Debug|Release)"))) {
+        dependsOn("fetchProotArm64", "fetchProotArmv7")
     }
 }
 
