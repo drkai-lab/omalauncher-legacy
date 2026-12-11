@@ -58,10 +58,12 @@ talloc (LGPL-3.0) and libandroid-shmem (BSD-3-Clause) from source; they are not 
 repository. The app lists every component it ships, with its license, under
 settings › licenses (`ui/settings/LicensesScreen.kt`, texts in `app/src/main/assets/licenses/`).
 
-On ARMv7, `scripts/fetch-proot-armv7.py` packages Termux's pinned ARM binaries.
-Their sources are [PRoot 5.1.107.104](https://github.com/termux/proot/tree/v5.1.107.104),
-[talloc 2.5.0](https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz) and
-[libandroid-shmem 0.7](https://github.com/termux/libandroid-shmem/tree/v0.7).
+On ARMv7, `scripts/fetch-proot-armv7.py` packages the current Termux ARM binaries
+from the [stable package index](https://packages.termux.dev/apt/termux-main/dists/stable/main/binary-arm/Packages.gz)
+(SHA-256 checked against that index; if the index is unreachable, the newest `.deb` in the package pool).
+Their sources are [PRoot](https://github.com/termux/proot),
+[talloc](https://www.samba.org/ftp/talloc/) and
+[libandroid-shmem](https://github.com/termux/libandroid-shmem).
 The [Termux package recipes](https://github.com/termux/termux-packages/tree/db2fe1d0b7ab2678496502de144a9bed7c628f5c/packages)
 provide the build scripts and patches. The app's packaging script changes the talloc library name in the ELF metadata for Android's native library extraction.
 
