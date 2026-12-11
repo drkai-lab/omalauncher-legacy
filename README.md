@@ -100,12 +100,13 @@ supports it), so only text reaches Linux.
 
 On Alpine, the agent list offers [Pi](https://github.com/earendil-works/pi)
 (`@earendil-works/pi-coding-agent`, installed with Alpine's Node.js and npm).
-The prompt bar starts it against [OpenScale](https://openscale.so), which serves
-open models (DeepSeek V4.1 Flash, GLM 5.3 Flash, Qwen3.8 27B, Kimi K3.1 Pro)
-on an Anthropic-compatible API at `https://api.openscale.so/anthropic`. Pi's
-`~/.pi/agent/models.json` names that provider and reads the key from
-`OPENSCALE_API_KEY`. `~/.pi/agent/settings.json` selects
-`deepseek/deepseek-v4.1-flash` until you change it.
+The prompt bar starts it against [OpenScale](https://openscale.so). Pi's
+`~/.pi/agent/models.json` lists every ready chat model from
+`GET https://api.openscale.so/v1/models`, including abliterated and `:fast`
+ids, on the Anthropic-compatible API at `https://api.openscale.so/anthropic`
+(that API accepts any id from the catalog). The key is `OPENSCALE_API_KEY`.
+`~/.pi/agent/settings.json` selects `deepseek/deepseek-v4.1-flash` until you
+change it.
 
 Create a key in the [OpenScale dashboard](https://app.openscale.so/app/keys),
 then in the Linux terminal put it in one line of a file the launcher reads.
@@ -121,8 +122,19 @@ Replace `sk-openscale-...` with the key. Open a new terminal afterwards so Pi
 sees it. `GET https://api.openscale.so/v1/models` lists every model id and
 needs no key.
 
-Arch still installs Pi with mise, and the same two files are written there
-when you have not edited them. The other agents are not pointed at OpenScale:
+Arch still installs Pi with mise, as a single Bun binary. `pi update` cannot
+replace that binary itself. The launcher sets `PI_SELF_UPDATE_COMMAND` and
+`selfUpdateCommand` to `mise use -g pi@{version}`: Pi runs it only when a newer
+release exists, and fills in the version. On Alpine the command is
+`npm install -g --prefix /usr/local {installSpec}`. Open a new terminal after
+updating the launcher so a Pi you already started sees it.
+
+The launcher rewrites `models.json` and `settings.json` while they still match
+the last copy it wrote. Delete `~/.pi/agent/models.json` and start the launcher
+again if you edited it and want the current catalog. If `settings.json` is
+missing `selfUpdateCommand`, the launcher adds that key and leaves the rest.
+
+The other agents are not pointed at OpenScale:
 Alpine does not install them, and a global `ANTHROPIC_BASE_URL` would replace
 a real Anthropic account. To use OpenScale from one of them yourself, set
 `ANTHROPIC_BASE_URL=https://api.openscale.so/anthropic` for Claude Code, or

@@ -210,6 +210,7 @@ class Proot(
                 // (--link2symlink) those become symlinks into the store, and `mise cache clear` after installs and
                 // updates then breaks them (Grok: "no platform binary installed"). npm copies the files.
                 "MISE_NPM_PACKAGE_MANAGER=npm",
+                "PI_SELF_UPDATE_COMMAND=${piSelfUpdateCommand(distro).joinToString(" ")}",
                 "DISABLE_AUTOUPDATER=1",
                 "OPENCODE_DISABLE_AUTOUPDATE=1",
                 "GROK_DISABLE_AUTOUPDATER=1",

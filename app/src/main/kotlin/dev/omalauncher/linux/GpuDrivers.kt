@@ -206,6 +206,8 @@ internal object GpuDrivers {
             "printf '%s\\n' ${shellQuote(json)} > ${shellQuote(MESA_EGL_JSON)}"
     }
 
+    const val READY = "OMALAUNCHER_GPU_READY"
+
     fun probeScript(driver: GpuDriver): String {
         // The guest still has SOFTWARE_ENV here. The loader prefers VK_DRIVER_FILES
         // over VK_ICD_FILENAMES, so both have to name this ICD or the check sees no driver.
@@ -214,11 +216,14 @@ internal object GpuDrivers {
             val value = entry.substringAfter("=")
             "export $key=${shellQuote(value)};"
         }
-        val failure = shellQuote("Vulkan: the ${driver.label} driver did not load")
+        val failure = shellQuote("Vulkan: the ${driver.label} driver did not load; apps stay in software")
+        val opengl = shellQuote("OpenGL: zink did not start on the GPU; apps stay in software")
         return "{ unset LIBGL_ALWAYS_SOFTWARE VK_ICD_FILENAMES VK_DRIVER_FILES; " + exports +
-            " vk=\$(timeout 60 vulkaninfo --summary 2>/dev/null); echo \"\$vk\" | grep -E 'deviceName|driverID';" +
-            " { echo \"\$vk\" | grep -q ${shellQuote(driver.probeId)} || { echo $failure; false; }; } &&" +
-            " { timeout 60 eglinfo -B -p surfaceless 2>/dev/null | grep 'renderer: zink' || { echo 'OpenGL: zink did not start on the GPU'; false; }; }; }"
+            " vk=\$(timeout 60 vulkaninfo --summary 2>&1); echo \"\$vk\" | grep -E 'deviceName|driverID';" +
+            " if echo \"\$vk\" | grep -q ${shellQuote(driver.probeId)} && " +
+            "timeout 60 eglinfo -B -p surfaceless 2>&1 | grep -q 'renderer: zink'; then echo $READY; " +
+            "elif ! echo \"\$vk\" | grep -q ${shellQuote(driver.probeId)}; then echo $failure; " +
+            "else echo $opengl; fi; }"
     }
 
     fun manifestScript(driver: GpuDriver): String =
@@ -229,8 +234,9 @@ internal object GpuDrivers {
             is DriverPayload.RawLibrary -> rawDownload(driver, payload)
             is DriverPayload.ArchPackage -> packageDownload(driver, payload)
         }
+        val path = driver.driverPath
         return """
-            { echo '${driver.librarySha256}  ${driver.driverPath}' | sha256sum -c - 2>/dev/null || { $download; }; } &&
+            { [ -s $path ] && echo '${driver.librarySha256}  $path' | sha256sum -c - 2>/dev/null || { $download; }; } &&
             ${writeManifest(driver)}
             """.trimIndent().replace("\n", " ")
     }

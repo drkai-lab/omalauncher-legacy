@@ -298,6 +298,11 @@ class AgentStore(
         return ok && !isInstalled(agent)
     }
 
+    fun ensurePiSelfUpdate() {
+        if (!isInstalled(AGENTS.first { it.bin == "pi" })) return
+        ensurePiSelfUpdateCommand(File(proot.home, ".pi/agent/settings.json"), proot.distro)
+    }
+
     fun managed(): List<Managed> =
         installed.map { agent ->
             Managed.text(File(proot.applications, "agent-${agent.bin}.desktop"), Policy.Owned) {
@@ -320,7 +325,9 @@ class AgentStore(
         } else {
             listOf(
                 Managed.text(File(proot.home, ".pi/agent/models.json"), Policy.Seeded) { openScaleModelsJson() },
-                Managed.text(File(proot.home, ".pi/agent/settings.json"), Policy.Seeded) { openScaleSettingsJson() },
+                Managed.text(File(proot.home, ".pi/agent/settings.json"), Policy.Seeded) {
+                    openScaleSettingsJson(proot.distro)
+                },
             )
         }
 
