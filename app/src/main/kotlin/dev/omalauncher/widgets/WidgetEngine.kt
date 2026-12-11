@@ -1167,6 +1167,16 @@ class WidgetEngine(
             know while away, such as a long task being done; `omalauncher share <file>...` opens Android's share sheet for files, to send them on
             with an app the user picks. `omalauncher version` prints the launcher's version and the commands it has.
 
+            ## Pi and OpenScale
+
+            On Alpine, Pi is the coding agent the prompt bar can install (`apk` and npm, package
+            `@earendil-works/pi-coding-agent`). It calls OpenScale, an OpenAI- and Anthropic-compatible API for open
+            models, using `~/.pi/agent/models.json` (provider `openscale`, Anthropic Messages at
+            `https://api.openscale.so/anthropic`). The default model is `deepseek/deepseek-v4.1-flash`; GLM 5.3 Flash,
+            Qwen3.8 27B and Kimi K3.1 Pro are listed too. `~/.pi/agent/settings.json` picks the default provider and model.
+            The key is read from `~/.config/omalauncher/openscale-key` (one line, the key only) into `OPENSCALE_API_KEY`.
+            Never print that key, put it in a commit, or send it anywhere except `https://api.openscale.so`.
+
             ## Other devices
 
             Connected devices (the user's other phones and Omarchy computers with the Omalauncher plugin) keep widgets,

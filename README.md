@@ -52,9 +52,10 @@ and the Packages screen searching for tree.
   fully verified. FOSS and Play lint passed locally. The full Windows unit
   suite had failures also seen on upstream, plus timing-sensitive failures
   that passed on focused reruns.
-- Alpine uses Foot for terminal access. The Arch-specific AUR, guided agent
-  installation, and GPU acceleration are unavailable on Alpine. Some widgets
-  assume Arch package names or use pacman directly.
+- Alpine uses Foot for terminal access. Pi can be installed with Linux and
+  answers through [OpenScale](https://openscale.so). The other guided agents,
+  the AUR, and GPU acceleration stay on Arch. Some widgets assume Arch package
+  names or use pacman directly.
 - The published APK used the checksum-verified official Sherpa ONNX 2.0.3
   AAR for the Windows audit build. The repository's source-build checks still
   apply to regular builds. The experimental tag identifies this distribution.
@@ -78,7 +79,7 @@ and the Packages screen searching for tree.
 - **Linux, optional**: Arch Linux ARM with pacman and the AUR on ARM64, or Alpine Linux with apk on ARMv7. Linux apps run in their own windows,
   terminal widgets, a file manager, and opt-in GPU acceleration on Mali and Adreno 6xx+ GPUs
 - **Coding agents**: the bar at the bottom sends a prompt to Claude Code, Codex,
-  Copilot, opencode and others, which open in a terminal
+  Copilot, opencode and, on Alpine, Pi, which open in a terminal
 - No account, no ads, no tracking
 
 Needs an ARM64 or ARMv7 phone with Android 10 or newer. Without Linux, the launcher still
@@ -94,6 +95,39 @@ and the arrow keys move the highlight. Tap the agent's name to pick another
 installed one; the choice is saved in `~/.config/omalauncher/agent`. Hold the mic to talk and release to send, or tap it to dictate
 into the field. Speech is recognized by Android (on the device when the phone
 supports it), so only text reaches Linux.
+
+### Pi and OpenScale
+
+On Alpine, the agent list offers [Pi](https://github.com/earendil-works/pi)
+(`@earendil-works/pi-coding-agent`, installed with Alpine's Node.js and npm).
+The prompt bar starts it against [OpenScale](https://openscale.so), which serves
+open models (DeepSeek V4.1 Flash, GLM 5.3 Flash, Qwen3.8 27B, Kimi K3.1 Pro)
+on an Anthropic-compatible API at `https://api.openscale.so/anthropic`. Pi's
+`~/.pi/agent/models.json` names that provider and reads the key from
+`OPENSCALE_API_KEY`. `~/.pi/agent/settings.json` selects
+`deepseek/deepseek-v4.1-flash` until you change it.
+
+Create a key in the [OpenScale dashboard](https://app.openscale.so/app/keys),
+then in the Linux terminal put it in one line of a file the launcher reads.
+The launcher does not log the key or put it on a command line:
+
+```sh
+umask 077
+mkdir -p ~/.config/omalauncher
+printf '%s\n' 'sk-openscale-...' > ~/.config/omalauncher/openscale-key
+```
+
+Replace `sk-openscale-...` with the key. Open a new terminal afterwards so Pi
+sees it. `GET https://api.openscale.so/v1/models` lists every model id and
+needs no key.
+
+Arch still installs Pi with mise, and the same two files are written there
+when you have not edited them. The other agents are not pointed at OpenScale:
+Alpine does not install them, and a global `ANTHROPIC_BASE_URL` would replace
+a real Anthropic account. To use OpenScale from one of them yourself, set
+`ANTHROPIC_BASE_URL=https://api.openscale.so/anthropic` for Claude Code, or
+an OpenAI-compatible base URL of `https://api.openscale.so/v1` for OpenCode,
+with the same key.
 
 The app drawer is a widget too, `drawer.owl` in the widgets folder, so an
 agent can rewrite it. Here Grok sorts it into folders:

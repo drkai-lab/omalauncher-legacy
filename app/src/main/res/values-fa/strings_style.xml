@@ -190,6 +190,7 @@
     <!-- Settings › coding agents (ui/AgentsScreen.kt). -->
     <string name="agents_title">عامل‌های برنامه‌نویسی</string>
     <string name="agents_intro">به روش Omarchy نصب می‌شوند، بیشترشان با mise. ورود به حساب در مرورگرتان باز می‌شود؛ کلیدها را با بریده‌دان صفحه‌کلید جای‌گذاری کنید.</string>
+    <string name="agents_intro_alpine">Pi با apk و npm نصب می‌شود و از OpenScale استفاده می‌کند. کلید API را در یک خط در ~/.config/omalauncher/openscale-key بگذارید.</string>
     <string name="agents_open">باز کردن</string>
     <string name="agents_remove">حذف</string>
     <string name="agents_still_running">⁨%1$s⁩ هنوز در حال اجراست: آن را ببندید و دوباره حذفش کنید</string>

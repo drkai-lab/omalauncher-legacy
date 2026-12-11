@@ -155,6 +155,7 @@
 
     <string name="agents_title">agentes de programação</string>
     <string name="agents_intro">Instalados como no Omarchy, a maioria com o mise. Os logins abrem no navegador; cole chaves com a área de transferência do teclado.</string>
+    <string name="agents_intro_alpine">O Pi instala-se com apk e npm e usa o OpenScale. Põe a tua chave de API numa só linha em ~/.config/omalauncher/openscale-key.</string>
     <string name="agents_open">abrir</string>
     <string name="agents_remove">remover</string>
     <string name="agents_still_running">%1$s ainda está aberto: feche e remova de novo</string>

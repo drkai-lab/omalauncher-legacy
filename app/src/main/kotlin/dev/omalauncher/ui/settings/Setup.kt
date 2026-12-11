@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import dev.omalauncher.R
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Agent
+import dev.omalauncher.linux.agentsOffered
 import androidx.compose.runtime.rememberCoroutineScope
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LinuxDistro
@@ -78,8 +79,9 @@ import dev.omalauncher.ui.takesPassedKeys
 internal fun SetupScreen(runtime: Runtime) {
     val themes = runtime.themes
     var linux by rememberSaveable { mutableStateOf(false) }
-    // Claude Code first, like Omarchy's default agent.
-    var picked by rememberSaveable { mutableStateOf(listOf(AGENTS.first().bin)) }
+    // First offered agent: Claude Code on Arch, like Omarchy, and Pi on Alpine.
+    val offered = agentsOffered(runtime.proot.distro)
+    var picked by rememberSaveable { mutableStateOf(listOf(offered.first().bin)) }
     var started by remember { mutableStateOf(false) }
     val install = rememberLinuxInstall(runtime)
     var error by remember { mutableStateOf<String?>(null) }
@@ -177,9 +179,9 @@ private fun Welcome(
                 linux,
                 onToggleLinux,
             )
-            if (linux && !alpine) {
+            if (linux) {
                 Spacer(Modifier.height(24.dp))
-                AgentPicker(picked, onToggle)
+                AgentPicker(picked, agentsOffered(if (alpine) LinuxDistro.Alpine else LinuxDistro.Arch), if (alpine) R.string.agents_intro_alpine else R.string.linux_agents_hint, onToggle)
             }
         }
     }
@@ -188,17 +190,19 @@ private fun Welcome(
 @Composable
 internal fun AgentPicker(
     picked: List<String>,
+    agents: List<Agent> = AGENTS,
+    @androidx.annotation.StringRes hint: Int = R.string.linux_agents_hint,
     onToggle: (String) -> Unit,
 ) {
     Column {
         Label(stringResource(R.string.linux_agents_label))
         BasicText(
-            stringResource(R.string.linux_agents_hint),
+            stringResource(hint),
             Modifier.padding(top = 4.dp, bottom = 14.dp),
             style = Mono.copy(color = Subtle, fontSize = TextSize.Small),
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (agent in AGENTS) Choice(agent.name, stringResource(agent.description), agent.bin in picked) { onToggle(agent.bin) }
+            for (agent in agents) Choice(agent.name, stringResource(agent.description), agent.bin in picked) { onToggle(agent.bin) }
         }
     }
 }

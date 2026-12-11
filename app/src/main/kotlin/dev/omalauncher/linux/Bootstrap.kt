@@ -270,12 +270,8 @@ class Bootstrap(
     }
 
     suspend fun install(picked: List<Agent>) {
-        if (alpine) {
-            proot.filesDir.mkdirs()
-            choiceFile.createNewFile()
-        } else {
-            choose(picked)
-        }
+        val offered = agentsOffered(proot.distro).map { it.bin }.toSet()
+        choose(picked.filter { it.bin in offered })
         run()
     }
 
@@ -318,7 +314,7 @@ class Bootstrap(
             }
         }
         checkCancelled()
-        if (!alpine) installAgents()
+        installAgents()
         journal.completeSetup()
     }
 

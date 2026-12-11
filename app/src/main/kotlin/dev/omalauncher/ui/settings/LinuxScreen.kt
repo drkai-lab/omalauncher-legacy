@@ -35,6 +35,7 @@ import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LinuxDistro
 import dev.omalauncher.R
 import dev.omalauncher.linux.AGENTS
+import dev.omalauncher.linux.agentsOffered
 import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.LinuxState
 import kotlinx.coroutines.Dispatchers
@@ -100,8 +101,9 @@ fun rememberLinuxInstall(runtime: Runtime): (List<String>) -> Unit {
 
 @Composable
 private fun InstallOffer(runtime: Runtime) {
-    var picked by rememberSaveable { mutableStateOf(listOf(AGENTS.first().bin)) }
     val alpine = runtime.proot.distro == LinuxDistro.Alpine
+    val offered = agentsOffered(runtime.proot.distro)
+    var picked by rememberSaveable { mutableStateOf(listOf(offered.first().bin)) }
     val install = rememberLinuxInstall(runtime)
     BasicText(stringResource(if (alpine) R.string.linux_alpine else R.string.linux_offer_title), style = Mono.copy(fontSize = TextSize.Large))
     Spacer(Modifier.height(8.dp))
@@ -110,11 +112,13 @@ private fun InstallOffer(runtime: Runtime) {
         style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
     )
     Spacer(Modifier.height(16.dp))
-    PrimaryButton(if (alpine || picked.isEmpty()) stringResource(R.string.linux_install) else pluralStringResource(R.plurals.linux_install_with_agents, picked.size, picked.size), Modifier.takesPassedKeys().passesKeys()) {
-        install(if (alpine) emptyList() else picked)
+    PrimaryButton(if (picked.isEmpty()) stringResource(R.string.linux_install) else pluralStringResource(R.plurals.linux_install_with_agents, picked.size, picked.size), Modifier.takesPassedKeys().passesKeys()) {
+        install(picked)
     }
     Spacer(Modifier.height(24.dp))
-    if (!alpine) AgentPicker(picked) { bin -> picked = if (bin in picked) picked - bin else picked + bin }
+    AgentPicker(picked, offered, if (alpine) R.string.agents_intro_alpine else R.string.linux_agents_hint) { bin ->
+        picked = if (bin in picked) picked - bin else picked + bin
+    }
 }
 
 @Composable

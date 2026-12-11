@@ -225,7 +225,11 @@ class AgentStore(
      * with its own installer is there once that finished.
      */
     fun isInstalled(agent: Agent) =
-        if (agent.own != null) File(proot.home, agent.own.done).exists() else Files.exists(File(shims, agent.bin).toPath(), LinkOption.NOFOLLOW_LINKS)
+        when {
+            proot.distro == LinuxDistro.Alpine && agent.bin == "pi" -> File(proot.rootfs, PI_INSTALLED_MARKER).isFile
+            agent.own != null -> File(proot.home, agent.own.done).exists()
+            else -> Files.exists(File(shims, agent.bin).toPath(), LinkOption.NOFOLLOW_LINKS)
+        }
 
     private val preferredFile get() = File(proot.launcherConfig, "agent")
     private var preferred by mutableStateOf<String?>(null)
@@ -260,13 +264,7 @@ class AgentStore(
             if (isInstalled(agent)) onInstalled(agent)
         }
 
-    fun installScript(agent: Agent) =
-        agent.own?.install
-            ?: buildString {
-                append(if (mise.exists()) "$MISE_SELF_UPDATE && " else "curl -fsSL https://mise.run | sh && ")
-                if (agent.node) append("mise use -g node@lts && ")
-                append("mise use -g ${shellQuote(agent.pkg)} && $MISE_CLEANUP")
-            }
+    fun installScript(agent: Agent) = installCommand(proot.distro, agent, mise.exists())
 
     /** Call after [installScript] succeeded: makes the agent show up in the drawer. */
     fun onInstalled(agent: Agent) {
@@ -291,7 +289,7 @@ class AgentStore(
         if (release(agent)) delay(1500)
         val ok =
             try {
-                run(agent, R.string.linux_job_removing) { agent.own?.remove ?: "mise unuse -g ${shellQuote(agent.pkg)} && $MISE_PRUNE" }
+                run(agent, R.string.linux_job_removing) { removeCommand(proot.distro, agent) }
             } finally {
                 refresh()
                 onChanged()
@@ -305,7 +303,7 @@ class AgentStore(
             Managed.text(File(proot.applications, "agent-${agent.bin}.desktop"), Policy.Owned) {
                 "[Desktop Entry]\nType=Application\nName=${agent.name}\nTerminal=true\nExec=${agent.command}\nIcon=${bundledIcon("agent-${agent.bin}")}\n"
             }
-        } + codexConfig()
+        } + codexConfig() + openScaleConfig()
 
     /**
      * Codex starts a shared background server and reads its start time with `ps`; when that fails, Codex
@@ -316,6 +314,16 @@ class AgentStore(
      * bwrap shim drops the sandbox anyway, so full access is what Codex already had. A system layer, so
      * the user's ~/.codex/config.toml stays theirs and can change both.
      */
+    private fun openScaleConfig() =
+        if (!isInstalled(AGENTS.first { it.bin == "pi" })) {
+            emptyList()
+        } else {
+            listOf(
+                Managed.text(File(proot.home, ".pi/agent/models.json"), Policy.Seeded) { openScaleModelsJson() },
+                Managed.text(File(proot.home, ".pi/agent/settings.json"), Policy.Seeded) { openScaleSettingsJson() },
+            )
+        }
+
     private fun codexConfig() =
         if (installed.none { it.bin == "codex" }) {
             emptyList()
